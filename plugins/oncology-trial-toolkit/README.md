@@ -23,6 +23,13 @@ The skills work best with these data sources connected. Each skill says which so
 
 Add Anthropic's life-sciences marketplace first: `/plugin marketplace add anthropics/life-sciences`
 
-## Disclaimer
+## Medical disclaimer
 
-These skills return research information, not medical advice. Trial status, approvals and guidelines change; every output states its lookup date. Verify anything clinically important against primary sources and current NCCN guidelines.
+**For research and informational use only. Not medical advice.**
+
+- This toolkit does not diagnose, treat or recommend treatment for any person. Do not use it to make decisions about an individual patient's care, including choosing therapies or enrolling in a trial.
+- Patients should talk to their oncologist or care team about any treatment or clinical trial. Clinicians should rely on their own judgment, the current FDA label, NCCN or other applicable guidelines, and the trial's official record.
+- Information comes from outside sources (ClinicalTrials.gov, ChEMBL, FDA records, published literature, public genomic cohorts) and from AI output, which can be incomplete, out of date or wrong. Trial status, approvals and guidelines change often; every output states its lookup date. Verify anything important against the primary source.
+- Do not enter protected health information (PHI) or other identifiable patient data.
+- Nothing here is investment advice.
+- Provided "as is" under the MIT License, without warranty. This toolkit is an independent project and is not affiliated with or endorsed by Anthropic, the FDA, NCCN or any data provider.
