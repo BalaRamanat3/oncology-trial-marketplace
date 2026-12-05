@@ -1,1 +1,13 @@
-
+json
+{
+  "name": "oncology-trial-marketplace",
+  "owner": { "name": "BalaRamanat3" },
+  "plugins": [
+    {
+      "name": "oncology-trial-toolkit",
+      "source": "./plugins/oncology-trial-toolkit",
+      "description": "Trial Decoder, oncology lines of therapy, and cancer mutation/allele frequency skills.",
+      "version": "1.0.0"
+    }
+  ]
+}
