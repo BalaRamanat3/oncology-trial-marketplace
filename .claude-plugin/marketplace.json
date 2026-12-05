@@ -1,6 +1,9 @@
 {
   "name": "oncology-trial-marketplace",
-  "owner": { "name": "BalaRamanat3" },
+  "description": "Oncology skills for Claude: clinical trial lookup, US standard of care by line of therapy, and cancer mutation prevalence.",
+  "owner": {
+    "name": "BalaRamanat3"
+  },
   "plugins": [
     {
       "name": "oncology-trial-toolkit",
