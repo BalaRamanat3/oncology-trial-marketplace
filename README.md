@@ -10,6 +10,8 @@ A community Claude plugin marketplace for oncology research and clinical-trial w
 /plugin install oncology-trial-toolkit@oncology-trial-marketplace
 ```
 
+To get updates automatically, run `/plugin`, open **Marketplaces**, select `oncology-trial-marketplace` and turn on auto-update.
+
 **Claude app** — download `oncology-trial-toolkit.plugin` from the Releases page and add it under plugins, or ask your organization admin to add this marketplace.
 
 ## Plugins

@@ -6,6 +6,8 @@ Claude skills for clinical-trial and oncology research.
 /plugin install oncology-trial-toolkit --marketplace BalaRamanat3/oncology-trial-marketplace
 ```
 
+To get updates automatically, run `/plugin`, open **Marketplaces**, select `oncology-trial-marketplace` and turn on auto-update.
+
 | Skill | What it does |
 |---|---|
 | `trial-decoder` | One brief for any drug, target, disease, sponsor or NCT ID, combining ChEMBL, ClinicalTrials.gov, FDA records and published literature |
