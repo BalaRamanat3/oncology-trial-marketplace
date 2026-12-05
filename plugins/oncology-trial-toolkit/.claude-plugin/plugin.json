@@ -1,0 +1,7 @@
+json
+{
+  "name": "oncology-trial-toolkit",
+  "version": "1.0.0",
+  "description": "Trial Decoder, oncology lines of therapy, and cancer mutation/allele frequency skills.",
+  "author": { "name": "BalaRamanat3" }
+}
