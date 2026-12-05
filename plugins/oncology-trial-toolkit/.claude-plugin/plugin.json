@@ -1,6 +1,10 @@
 {
   "name": "oncology-trial-toolkit",
+  "displayName": "Oncology Trial Toolkit",
   "version": "1.0.0",
-  "description": "Trial Decoder, oncology lines of therapy, and cancer mutation/allele frequency skills.",
-  "author": { "name": "BalaRamanat3" }
+  "description": "Oncology research skills: clinical trial lookup, US standard of care by line of therapy, and cancer mutation prevalence.",
+  "author": { "name": "BalaRamanat3" },
+  "homepage": "https://github.com/BalaRamanat3/oncology-trial-marketplace",
+  "repository": "https://github.com/BalaRamanat3/oncology-trial-marketplace",
+  "license": "MIT"
 }
