@@ -1,7 +1,7 @@
 {
   "name": "oncology-trial-toolkit",
   "displayName": "Oncology Trial Toolkit",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Oncology research skills: clinical trial lookup, US standard of care by line of therapy, and cancer mutation prevalence.",
   "author": { "name": "BalaRamanat3" },
   "homepage": "https://github.com/BalaRamanat3/oncology-trial-marketplace",
