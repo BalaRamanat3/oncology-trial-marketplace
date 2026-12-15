@@ -23,7 +23,7 @@ To get updates automatically, run `/plugin`, open **Marketplaces**, select `onco
 Pull requests welcome. To add a skill:
 1. Create `plugins/oncology-trial-toolkit/skills/<skill-name>/SKILL.md` with `name` and `description` frontmatter.
 2. Cite sources for every figure and never invent NCT IDs, approvals or results.
-3. Bump the version in `plugin.json` and `marketplace.json`.
+3. Bump the version in `plugin.json` and `marketplace.json` whenever any skill changes (1.0.x for fixes, 1.x.0 for new skills or features). An automatic check blocks changes to the skills that skip this.
 
 To add a new plugin, put it under `plugins/` and add an entry to `.claude-plugin/marketplace.json`.
 

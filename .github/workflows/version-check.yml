@@ -1,0 +1,52 @@
+name: Version check
+
+# Fails when the toolkit's skills change without a version bump,
+# or when plugin.json and marketplace.json disagree on the version.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  version-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check version bump
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          PLUGIN=plugins/oncology-trial-toolkit
+          ver() { python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['version'])" "$1"; }
+          mver() { python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(next(p['version'] for p in d['plugins'] if p['name']=='oncology-trial-toolkit'))" "$1"; }
+
+          new=$(ver $PLUGIN/.claude-plugin/plugin.json)
+          market=$(mver .claude-plugin/marketplace.json)
+          if [ "$new" != "$market" ]; then
+            echo "::error::plugin.json is $new but marketplace.json is $market. Make them match."
+            exit 1
+          fi
+
+          if [ -z "${BASE:-}" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE" 2>/dev/null; then
+            echo "No earlier commit to compare with; versions match ($new)."
+            exit 0
+          fi
+
+          changed=$(git diff --name-only "$BASE" HEAD -- "$PLUGIN/skills")
+          if [ -z "$changed" ]; then
+            echo "No skill changes; version $new is fine."
+            exit 0
+          fi
+          echo "Skills changed:"; echo "$changed"
+
+          old=$(git show "$BASE:$PLUGIN/.claude-plugin/plugin.json" | python3 -c "import json,sys; print(json.load(sys.stdin)['version'])")
+          newer=$(python3 -c "import sys; a=tuple(map(int,sys.argv[1].split('.'))); b=tuple(map(int,sys.argv[2].split('.'))); print(b>a)" "$old" "$new")
+          if [ "$newer" != "True" ]; then
+            echo "::error::A skill changed but the version is still $new (was $old). Raise it in plugin.json and marketplace.json."
+            exit 1
+          fi
+          echo "Version raised from $old to $new."
