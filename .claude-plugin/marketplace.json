@@ -9,7 +9,7 @@
       "name": "oncology-trial-toolkit",
       "source": "./plugins/oncology-trial-toolkit",
       "description": "Trial Decoder, oncology lines of therapy, and cancer mutation/allele frequency skills.",
-      "version": "1.0.0"
+      "version": "1.0.1"
     }
   ]
 }
