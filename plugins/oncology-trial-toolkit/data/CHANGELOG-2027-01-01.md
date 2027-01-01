@@ -35,3 +35,6 @@ Source: cBioPortal, TCGA PanCancer Atlas 2018, uvm_tcga_pan_can_atlas_2018 (samp
 ## Status of the allele mixes
 6 of 99 mixes are checked: KRAS in lung adenocarcinoma, colorectal and pancreatic; PIK3CA in breast; BRAF in melanoma; GNAQ in uveal melanoma.
 The other 93 are compiled from COSMIC and published series and are not yet checked.
+
+## Text correction
+- Introduction: "60 cancer types" -> "63 cancer types", matching the 63 listed. No figures changed.
