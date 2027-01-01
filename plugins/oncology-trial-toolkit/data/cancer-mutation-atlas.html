@@ -4,22 +4,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: clinical, precise, calm — a reference tool for oncology genomics
-   IDEA: a lab genomic report / oncoprint, one cancer per sheet
-   PICTURE: large ranked mutation-frequency bars for the selected cancer
+   IDEA: a lab genomic report / oncoprint, one cancer per sheet, alleles nested under each gene
+   PICTURE: large ranked mutation-frequency bars, with allele sub-bars that sum to the gene bar
    COLOUR and TYPE: oxford blue band, white sheet, magenta for the top driver; Red Hat Display + Text
-   LAYOUT: band with title + controls; list of cancers left, report sheet right; stacks under 760px */
-:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--sheet:light-dark(#fff,#0e1a3a);--ink:light-dark(#0b1530,#e8ecf7);--mute:light-dark(#5a6482,#9aa6c6);--line:light-dark(#dde2ee,#22305a);--band:#0b1f4b;--acc:#e0115f;--bar:light-dark(#2f4f9e,#7b9cf0);--track:light-dark(#eef1f8,#16244a)}
+   LAYOUT: band with title + controls; list left, report sheet right; stacks under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--sheet:light-dark(#fff,#0e1a3a);--ink:light-dark(#0b1530,#e8ecf7);--mute:light-dark(#5a6482,#9aa6c6);--line:light-dark(#dde2ee,#22305a);--band:#4a5a7c;--acc:#e0115f;--bar:light-dark(#2f4f9e,#7b9cf0);--sub:light-dark(#8fa6dc,#4a64a8);--track:light-dark(#eef1f8,#16244a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
 .band{background:var(--band);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px) 22px}
 h1{font-size:clamp(30px,5vw,46px)}
-.sub{color:#c3cdea;margin:8px 0 18px;max-width:68ch}
+.sub{color:#dde3ef;margin:8px 0 18px;max-width:72ch}
 .ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .seg{display:flex;background:#ffffff1a;border-radius:10px;padding:3px}
-.seg button{border:0;background:none;color:#fff;font:600 15px "Red Hat Text";padding:10px 16px;border-radius:8px;min-height:44px;cursor:pointer}
+.seg button,.tog{border:0;background:none;color:#fff;font:600 15px "Red Hat Text";padding:10px 16px;border-radius:8px;min-height:44px;cursor:pointer}
 .seg button[aria-pressed=true]{background:#fff;color:var(--band)}
+.tog{background:#ffffff1a;border-radius:10px}.tog[aria-pressed=true]{background:var(--acc)}
 input,select{font:16px "Red Hat Text";min-height:44px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;padding:0 14px;flex:1 1 220px;max-width:420px}
 input::placeholder{color:#b8c3e3}select option{color:#000}
 button:focus-visible,input:focus-visible,select:focus-visible,.item:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -33,34 +34,43 @@ button:focus-visible,input:focus-visible,select:focus-visible,.item:focus-visibl
 .sheet h2{font-size:clamp(26px,3.6vw,38px)}
 .wt{color:var(--acc);font-weight:600}
 .meta{color:var(--mute);margin:8px 0 22px;font-size:15px}
-.row{display:grid;grid-template-columns:minmax(90px,200px) minmax(0,1fr) 54px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(90px,220px) minmax(0,1fr) 58px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
 .row b{font-weight:600;overflow-wrap:anywhere}.row b span{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .tr{height:18px;background:var(--track);border-radius:4px;overflow:hidden}
 .fill{height:100%;background:var(--bar);border-radius:4px;transform-origin:left;animation:g .5s ease-out}
-.row:first-of-type .fill{background:var(--acc)}
+.row.top .fill{background:var(--acc)}
 .pct{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
 .row b span.ok{color:#1a8a5a}
+.row.al{padding:3px 0;border-bottom:0}
+.row.al b{font-weight:500;font-size:14px;padding-left:16px;border-left:2px solid var(--line)}
+.row.al b span{font-size:12.5px}
+.row.al .tr{height:10px}.row.al .fill{background:var(--sub)}
+.row.al .pct{font-weight:500;font-size:14px;color:var(--mute)}
+.row.al.last{border-bottom:1px solid var(--line);padding-bottom:9px}
 .wtbox{margin-top:22px;padding:14px 16px;border-radius:10px;background:var(--track)}
 .wtbox strong{color:var(--acc)}
 .note{color:var(--mute);font-size:14px;margin-top:14px}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:-12px 0 16px}
+.key i{display:inline-block;width:22px;height:10px;border-radius:3px;vertical-align:middle;margin-right:6px;background:var(--bar)}.key i.s{background:var(--sub)}
 .foot{max-width:1280px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
 .empty{color:var(--mute);padding:20px 16px}
 .mob{display:none}
 @keyframes g{from{transform:scaleX(0)}}
 @media(prefers-reduced-motion:reduce){.fill{animation:none}}
-@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}.list{display:none}.mob{display:block}.row{grid-template-columns:minmax(80px,120px) minmax(0,1fr) 48px;gap:8px}}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}.list{display:none}.mob{display:block}.row{grid-template-columns:minmax(80px,130px) minmax(0,1fr) 50px;gap:8px}.row.al b{padding-left:10px}}
 </style></head><body>
 <header class="band">
 <h1>Cancer mutation atlas</h1>
-<p class="sub">How often each gene is mutated in 60 cancer types. Where a meaningful share of tumours is <em>wild-type</em> for the key driver, it is shown in parentheses.</p>
+<p class="sub">How often each gene is mutated in 60 cancer types, and which specific alleles make up each mutation. Allele rows show their prevalence as a share of all tumours of that cancer, plus their share of the gene's mutant cases. Where a meaningful share of tumours is <em>wild-type</em> for the key driver, it is shown in parentheses.</p>
 <div class="ctrl">
-<div class="seg" role="group" aria-label="View"><button id="vC" aria-pressed="true">By cancer</button><button id="vG" aria-pressed="false">By gene</button></div>
-<input id="q" type="search" placeholder="Search cancer or gene…" autocomplete="off" aria-label="Search">
-<select id="mob" class="mob" aria-label="Choose cancer"></select>
+<div class="seg" role="group" aria-label="View"><button id="vC" aria-pressed="true">By cancer</button><button id="vG" aria-pressed="false">By gene</button><button id="vA" aria-pressed="false">By allele</button></div>
+<button id="tA" class="tog" aria-pressed="true">Alleles shown</button>
+<input id="q" type="search" placeholder="Search cancer, gene or allele (e.g. G12C)…" autocomplete="off" aria-label="Search">
+<select id="mob" class="mob" aria-label="Choose"></select>
 </div>
 </header>
-<main class="wrap"><nav class="list" id="list" aria-label="Cancers"></nav><section class="sheet" id="sheet" aria-live="polite"></section></main>
-<p class="foot">Approximate % of tumours with the alteration, compiled from TCGA PanCancer Atlas (via cBioPortal), COSMIC, AACR Project GENIE and landmark studies. Figures vary by cohort, ancestry, stage and assay; mutation unless marked fusion, amplification, deletion or promoter. Rows marked ✓ were checked against cBioPortal TCGA PanCancer Atlas on 1 Jan 2027. Created 29 Nov 2026 · last refreshed 1 Jan 2027. For education, not clinical decisions.</p>
+<main class="wrap"><nav class="list" id="list" aria-label="Index"></nav><section class="sheet" id="sheet" aria-live="polite"></section></main>
+<p class="foot">Approximate % of tumours with the alteration, compiled from TCGA PanCancer Atlas (via cBioPortal), COSMIC, AACR Project GENIE and landmark studies. Figures vary by cohort, ancestry, stage and assay; mutation unless marked fusion, amplification, deletion or promoter. Rows marked ✓ were checked against cBioPortal TCGA PanCancer Atlas on 1 Jan 2027. Allele prevalence = gene % × allele share of that gene's mutant cases (an estimate, since cohorts differ). Allele mixes marked ✓ were checked against cBioPortal-based pooled analyses on 29 Nov 2026 (KRAS in pancreatic, colorectal and lung, PIK3CA in breast, BRAF in melanoma) or against TCGA PanCancer Atlas on 1 Jan 2027 (GNAQ in uveal melanoma, 40 mutant samples); the rest are compiled from COSMIC and published series. Created 29 Nov 2026 · last refreshed 1 Jan 2027. For education, not clinical decisions.</p>
 <script>
 {
 // [name, group, wild-type label (shown in parentheses), wild-type detail, "GENE:pct|GENE:pct", note]
@@ -76,10 +86,10 @@ const D=[
 ["Gastric cancer","GI","","","TP53:50|ARID1A:25|LRP1B:20|PIK3CA:18|KRAS:12|CDH1:10|APC:10|RHOA:6|ERBB2 amplification:12","CDH1 rises to ~35% in diffuse type; RHOA ~20% in diffuse type."],
 ["Esophageal adenocarcinoma","GI","","","TP53:80|ARID1A:10|CDKN2A:10|SMAD4:10|KRAS:5|PIK3CA:5|ERBB2 amplification:15",""],
 ["Esophageal squamous cell carcinoma","GI","","","TP53:90|KMT2D:20|NOTCH1:15|FAT1:15|CDKN2A:10|NFE2L2:10|PIK3CA:10|ZNF750:7",""],
-["Hepatocellular carcinoma","GI","","","TERT promoter:60|TP53:30|CTNNB1:27|ALB:13|APOB:10|AXIN1:8|ARID1A:7|ARID2:6",""],
+["Hepatocellular carcinoma","GI","","","TERT promoter:60|TP53:30|CTNNB1:27|ALB:13|APOB:10|AXIN1:8|ARID1A:7|ARID2:6","TP53 R249S reaches ~50% of TP53-mutant cases in aflatoxin-exposed regions (West Africa, southern China)."],
 ["Cholangiocarcinoma","GI","","","TP53:25|KRAS:20|ARID1A:18|IDH1:15|BAP1:15|FGFR2 fusion:12|PBRM1:10|SMAD4:10|BRAF:5","IDH1 and FGFR2 are mainly intrahepatic."],
 ["Gallbladder cancer","GI","","","TP53:50|CDKN2A:15|ARID1A:13|PIK3CA:10|KRAS:8|ERBB2 amplification:15",""],
-["GIST","GI","KIT/PDGFRA wild-type ≈10–15%","Wild-type GIST is often SDH-deficient, or driven by NF1 or BRAF; imatinib works poorly.","KIT:75|PDGFRA:10|SDH subunits:7|NF1:2|BRAF:1",""],
+["GIST","GI","KIT/PDGFRA wild-type ≈10–15%","Wild-type GIST is often SDH-deficient, or driven by NF1 or BRAF; imatinib works poorly.","KIT:75|PDGFRA:10|SDH subunits:7|NF1:2|BRAF:1","PDGFRA D842V is resistant to imatinib (avapritinib is approved for it); KIT exon 9 needs a higher imatinib dose."],
 ["Small intestine neuroendocrine tumour","GI","","","CDKN1B:8|Chromosome 18 loss:60","Very low mutation burden overall."],
 ["Glioblastoma","Brain","IDH-wildtype by definition","Since WHO 2021, glioblastoma is IDH-wildtype by definition; IDH-mutant tumours are classed as astrocytoma grade 4.","TERT promoter:80|PTEN:34|TP53:28|EGFR:26|NF1:11|PIK3R1:10|RB1:8|PIK3CA:8|EGFR amplification:45","EGFR is amplified in ~45%, often with EGFRvIII. TCGA PanCancer GBM predates WHO 2021 and includes some IDH-mutant tumours; it shows TP53 in ~31%."],
 ["Lower-grade glioma","Brain","IDH-wildtype ≈20%","IDH-wildtype lower-grade gliomas often behave like glioblastoma.","IDH1:77|TP53:48|ATRX:37|CIC:20|FUBP1:9|NOTCH1:7|EGFR:6|IDH2:4","Oligodendrogliomas carry IDH + 1p/19q co-deletion (with CIC/FUBP1); astrocytomas IDH + TP53 + ATRX."],
@@ -90,7 +100,7 @@ const D=[
 ["Nasopharyngeal carcinoma","Head & neck","","","NF-κB pathway:40|TP53:10|PIK3CA:5","EBV is present in nearly all endemic cases."],
 ["Papillary thyroid cancer","Thyroid","BRAF wild-type ≈40%","BRAF wild-type tumours are often RAS-mutant or fusion-driven (RET, NTRK).","BRAF V600E:60|NRAS:8|RET fusion:7|TERT promoter:9|HRAS:4|NTRK fusion:2",""],
 ["Anaplastic thyroid cancer","Thyroid","","","TERT promoter:75|TP53:60|BRAF:40|RAS:25|PIK3CA:15",""],
-["Medullary thyroid cancer","Thyroid","RET/RAS wild-type ≈20%","","RET:60|HRAS:10|KRAS:3","RET ~95% in hereditary (MEN2) cases."],
+["Medullary thyroid cancer","Thyroid","RET/RAS wild-type ≈20%","","RET:60|HRAS:10|KRAS:3","RET ~95% in hereditary (MEN2) cases, where C634 dominates; M918T dominates sporadic disease."],
 ["Prostate adenocarcinoma","Genitourinary","","","TMPRSS2-ERG fusion:50|TP53:12|SPOP:11|FOXA1:7|ATM:5|KMT2C:6|PTEN:4|BRCA2:3|PTEN deletion:20","AR alterations rise to ~60% in castration-resistant disease."],
 ["Bladder urothelial carcinoma","Genitourinary","","","TERT promoter:70|TP53:48|KMT2D:28|KDM6A:26|ARID1A:25|PIK3CA:22|RB1:17|FGFR3:14|ERBB2:12|ELF3:12","FGFR3 ~70% in non-muscle-invasive tumours."],
 ["Kidney clear cell carcinoma","Genitourinary","","","VHL:41|PBRM1:38|SETD2:13|BAP1:10|KDM5C:7|MTOR:6|PTEN:4","VHL mutation (TCGA PanCancer) is ~41%; VHL is inactivated in ~90% counting deletion and methylation."],
@@ -103,21 +113,21 @@ const D=[
 ["High-grade serous ovarian cancer","Gynecologic","TP53 wild-type <5%","TP53 wild-type suggests a different tumour (e.g. low-grade serous).","TP53:96|BRCA1:9|BRCA2:8|CSMD3:6|NF1:4|RB1:2","~50% are homologous-recombination deficient. TCGA PanCancer Atlas (MC3) calls show TP53 in only ~71%; curated re-sequencing finds ~96%."],
 ["Endometrial cancer","Gynecologic","p53 wild-type (NSMP) ≈40%","No specific molecular profile: not POLE, not MMR-deficient, p53 wild-type.","PTEN:64|PIK3CA:49|ARID1A:45|PIK3R1:32|TP53:32|CTNNB1:22|KRAS:21|FBXW7:15|POLE:7",""],
 ["Uterine carcinosarcoma","Gynecologic","","","TP53:90|PIK3CA:35|PTEN:20|FBXW7:20|KRAS:12",""],
-["Cervical cancer","Gynecologic","TP53 wild-type ≈95%","HPV drives most cases, so TP53 itself is rarely mutated.","PIK3CA:29|KMT2D:13|EP300:11|FBXW7:11|PTEN:8|ARID1A:8|KRAS:6|TP53:6",""],
-["Cutaneous melanoma","Skin","Triple wild-type ≈15%","Triple wild-type: no BRAF, NRAS or NF1 mutation; enriched for KIT and GNAQ.","TERT promoter:70|BRAF:53|NRAS:28|TP53:15|NF1:14|CDKN2A:14|PTEN:8|KIT:2",""],
+["Cervical cancer","Gynecologic","TP53 wild-type ≈95%","HPV drives most cases, so TP53 itself is rarely mutated.","PIK3CA:29|KMT2D:13|EP300:11|FBXW7:11|PTEN:8|ARID1A:8|KRAS:6|TP53:6","PIK3CA helical-domain (E545K/E542K) mutations dominate, reflecting APOBEC mutagenesis."],
+["Cutaneous melanoma","Skin","Triple wild-type ≈15%","Triple wild-type: no BRAF, NRAS or NF1 mutation; enriched for KIT and GNAQ.","TERT promoter:70|BRAF:53|NRAS:28|TP53:15|NF1:14|CDKN2A:14|PTEN:8|KIT:2","BRAF V600K is commoner in older patients with chronically sun-damaged skin."],
 ["Uveal melanoma","Skin","","","GNAQ:50|GNA11:45|BAP1:35|SF3B1:22|EIF1AX:13",""],
-["Basal cell carcinoma","Skin","","","PTCH1:73|TP53:61|SMO:20|SUFU:8",""],
+["Basal cell carcinoma","Skin","","","PTCH1:73|TP53:61|SMO:20|SUFU:8","SMO W535L is the classic activating allele; SMO D473 mutations cause vismodegib resistance."],
 ["Cutaneous squamous cell carcinoma","Skin","","","TP53:80|NOTCH1:60|FAT1:40|CDKN2A:30|HRAS:10",""],
 ["Acute myeloid leukemia","Blood","","","FLT3:28|NPM1:27|DNMT3A:25|NRAS:12|IDH2:10|TET2:10|RUNX1:10|IDH1:9|TP53:8|CEBPA:6|KIT:4",""],
 ["Myelodysplastic syndromes","Blood","","","SF3B1:25|TET2:25|ASXL1:20|SRSF2:15|DNMT3A:12|RUNX1:10|U2AF1:8|TP53:8",""],
-["Myeloproliferative neoplasms","Blood","Triple-negative ≈10–15%","No JAK2, CALR or MPL mutation (in ET and myelofibrosis).","JAK2 V617F:65|CALR:22|MPL:5","JAK2 ~95% in polycythemia vera; ~55% in ET; ~60% in myelofibrosis."],
+["Myeloproliferative neoplasms","Blood","Triple-negative ≈10–15%","No JAK2, CALR or MPL mutation (in ET and myelofibrosis).","JAK2 V617F:65|CALR:22|MPL:5","JAK2 ~95% in polycythemia vera; ~55% in ET; ~60% in myelofibrosis. CALR type 1 is commoner in myelofibrosis, type 2 in ET."],
 ["Chronic myeloid leukemia","Blood","","","BCR-ABL1 fusion:100|ASXL1:10","The Philadelphia chromosome defines CML."],
 ["B-cell acute lymphoblastic leukemia","Blood","","","CDKN2A deletion:30|ETV6-RUNX1 fusion:25|High hyperdiploidy:25|IKZF1:15|NRAS:15|KRAS:15|BCR-ABL1 fusion:3","Paediatric figures; BCR-ABL1 ~25% in adults."],
 ["T-cell acute lymphoblastic leukemia","Blood","","","NOTCH1:60|CDKN2A deletion:70|FBXW7:20|PTEN:10",""],
 ["Chronic lymphocytic leukemia","Blood","","","NOTCH1:10|SF3B1:10|ATM:10|TP53:7|BIRC3:4|MYD88:3",""],
 ["Hairy cell leukemia","Blood","BRAF wild-type ≈5%","","BRAF V600E:95|MAP2K1:3",""],
 ["Multiple myeloma","Blood","","","KRAS:22|NRAS:20|DIS3:10|FAM46C:10|TP53:8|BRAF:5|TRAF3:5",""],
-["Diffuse large B-cell lymphoma","Blood","","","KMT2D:30|CREBBP:20|BCL2:20|TP53:20|MYD88:15|PIM1:15|EZH2:10|CD79B:10|CARD11:8",""],
+["Diffuse large B-cell lymphoma","Blood","","","KMT2D:30|CREBBP:20|BCL2:20|TP53:20|MYD88:15|PIM1:15|EZH2:10|CD79B:10|CARD11:8","MYD88 L265P with CD79B is the hallmark of the MCD/C5 subtype."],
 ["Follicular lymphoma","Blood","","","BCL2 translocation:85|KMT2D:80|CREBBP:65|EZH2:25|EP300:15",""],
 ["Hodgkin lymphoma","Blood","","","9p24.1 (PD-L1) gain:97|SOCS1:40|TNFAIP3:30",""],
 ["Langerhans cell histiocytosis","Blood","BRAF wild-type ≈45%","Most BRAF wild-type cases carry MAP2K1 mutations.","BRAF V600E:55|MAP2K1:25",""],
@@ -130,42 +140,167 @@ const D=[
 ["Thymoma","Other","","","GTF2I:49|HRAS:5","GTF2I ~80% in type A."]
 ];
 const V=new Set(['Lung adenocarcinoma|TP53','Lung adenocarcinoma|KRAS','Lung adenocarcinoma|EGFR','Breast cancer|PIK3CA','Colorectal cancer|KRAS','Colorectal cancer|BRAF','Pancreatic adenocarcinoma|KRAS','Cutaneous melanoma|BRAF','Cutaneous melanoma|NRAS','Glioblastoma|PTEN','Kidney clear cell carcinoma|VHL','Papillary thyroid cancer|BRAF V600E','Uveal melanoma|GNAQ','Uveal melanoma|GNA11','Prostate adenocarcinoma|SPOP','Hepatocellular carcinoma|CTNNB1','Acute myeloid leukemia|NPM1','Cervical cancer|PIK3CA','Thymoma|GTF2I','Kidney chromophobe carcinoma|TP53','Mesothelioma|BAP1','Lung squamous cell carcinoma|TP53','Lung squamous cell carcinoma|KMT2D','Breast cancer|TP53','Breast cancer|CDH1','Pancreatic adenocarcinoma|TP53','Gastric cancer|TP53','Gastric cancer|ARID1A','Hepatocellular carcinoma|TP53','Glioblastoma|TP53','Lower-grade glioma|IDH1','Head & neck squamous cell carcinoma|TP53','Head & neck squamous cell carcinoma|FAT1','Bladder urothelial carcinoma|TP53','Kidney clear cell carcinoma|PBRM1','Endometrial cancer|PIK3CA','High-grade serous ovarian cancer|TP53','Prostate adenocarcinoma|TP53','Papillary thyroid cancer|NRAS','Soft-tissue sarcoma|TP53','Adrenocortical carcinoma|TP53','Adrenocortical carcinoma|CTNNB1','Pheochromocytoma & paraganglioma|HRAS','Testicular germ cell tumour|KIT']);
-const C=D.map(([n,g,w,wd,s,note],i)=>({i,n,g,w,wd,note,genes:s.split('|').map(x=>{const k=x.lastIndexOf(':');return{gene:x.slice(0,k),p:+x.slice(k+1)}}).sort((a,b)=>b.p-a.p)}));
+// Allele mix: "Cancer|GENE" → "allele:% of that gene's mutant cases|…" (each sums to ~100)
+const A={
+'Lung adenocarcinoma|KRAS':'G12C:45|G12V:16|G12D:13|G12A:7|G13C/D:5|Q61H/L:5|Other:9',
+'Lung adenocarcinoma|EGFR':'Exon 19 deletion:45|L858R:40|Exon 20 insertion:6|G719X:3|L861Q:2|S768I:1|Other:3',
+'Lung adenocarcinoma|BRAF':'V600E:40|G469A/V:20|D594G/N:12|G466V:8|K601E:5|Other:15',
+'Lung adenocarcinoma|TP53':'R273L/H/C:6|R248Q/W:4|R158L:3|V157F:3|R175H:2|Other missense:52|Truncating:30',
+'Lung adenocarcinoma|ALK fusion':'EML4-ALK v3a/b:40|EML4-ALK v1:35|EML4-ALK v2:10|Other EML4 variants:5|Non-EML4 partners:10',
+'Lung adenocarcinoma|ROS1 fusion':'CD74-ROS1:45|EZR-ROS1:15|SDC4-ROS1:15|SLC34A2-ROS1:10|Other partners:15',
+'Lung adenocarcinoma|RET fusion':'KIF5B-RET:70|CCDC6-RET:20|Other partners:10',
+'Lung squamous cell carcinoma|PIK3CA':'E545K:35|E542K:15|H1047R:15|Other:35',
+'Breast cancer|PIK3CA':'H1047R:35|E545K:17|E542K:11|N345K:6|H1047L:4|E726K:3|C420R:2|Other:22',
+'Breast cancer|AKT1':'E17K:95|Other:5',
+'Breast cancer|TP53':'R273H/C:6|R175H:5|R248Q/W:5|Y220C:3|Other missense:46|Truncating:35',
+'Colorectal cancer|KRAS':'G12D:28|G12V:19|G13D:18|G12C:8|G12A:6|A146T:5|G12S:5|Q61H/L:3|Other:8',
+'Colorectal cancer|BRAF':'V600E:85|Non-V600 (class II/III):15',
+'Colorectal cancer|NRAS':'Q61K/L/R:60|G12D/V:25|G13R/D:15',
+'Colorectal cancer|PIK3CA':'E545K:30|H1047R:20|E542K:15|Other:35',
+'Colorectal cancer|TP53':'R175H:10|R273H/C:10|R248Q/W:9|R282W:4|G245S:3|Other missense:34|Truncating:30',
+'Pancreatic adenocarcinoma|KRAS':'G12D:41|G12V:32|G12R:17|Q61H/R:5|G12C:2|Other:3',
+'Gastric cancer|PIK3CA':'E545K:30|H1047R:20|E542K:10|Other:40',
+'Gastric cancer|KRAS':'G12D:30|G13D:25|G12V:15|Other:30',
+'Gastric cancer|RHOA':'Y42C:40|R5Q:15|G17E:15|Other:30',
+'Hepatocellular carcinoma|TERT promoter':'C228T (−124):90|C250T (−146):10',
+'Hepatocellular carcinoma|CTNNB1':'D32–S37 (D32/S33/G34/S37):40|S45P/F:25|T41A:15|Exon 3 deletions:10|Other:10',
+'Hepatocellular carcinoma|TP53':'R249S:10|Other missense:50|Truncating:40',
+'Cholangiocarcinoma|IDH1':'R132C:60|R132L:20|R132G:10|R132S/H:10',
+'Cholangiocarcinoma|KRAS':'G12D:50|G12V:20|Q61H:10|Other:20',
+'Cholangiocarcinoma|BRAF':'V600E:50|Non-V600:50',
+'Cholangiocarcinoma|FGFR2 fusion':'FGFR2-BICC1:30|Other partners (>150 described):70',
+'GIST|KIT':'Exon 11:85|Exon 9:12|Exon 13:2|Exon 17:1',
+'GIST|PDGFRA':'D842V:65|Other exon 18:15|Exon 12:10|Exon 14:5|Other:5',
+'Glioblastoma|TERT promoter':'C228T:75|C250T:25',
+'Glioblastoma|EGFR':'A289V/D/T:25|R108K/G:15|G598V:10|Other:50',
+'Lower-grade glioma|IDH1':'R132H:90|R132C:4|R132G:2|R132S:2|R132L:2',
+'Lower-grade glioma|IDH2':'R172K:60|R172M:20|R172W/G:20',
+'Meningioma|AKT1':'E17K:100','Meningioma|KLF4':'K409Q:100','Meningioma|SMO':'L412F:50|W535L:50',
+'Neuroblastoma|ALK':'R1275Q/L:43|F1174L/C/I/V:30|F1245C/V/L:12|Other:15',
+'Head & neck squamous cell carcinoma|PIK3CA':'E545K:35|E542K:25|H1047R:15|Other:25',
+'Head & neck squamous cell carcinoma|HRAS':'G12S/D:35|G13V/R:30|Q61L/K:30|Other:5',
+'Papillary thyroid cancer|NRAS':'Q61R:75|Q61K:15|Other:10',
+'Papillary thyroid cancer|HRAS':'Q61R:80|Other:20',
+'Papillary thyroid cancer|TERT promoter':'C228T:80|C250T:20',
+'Papillary thyroid cancer|RET fusion':'CCDC6-RET (RET/PTC1):60|NCOA4-RET (RET/PTC3):30|Other partners:10',
+'Anaplastic thyroid cancer|TERT promoter':'C228T:85|C250T:15',
+'Anaplastic thyroid cancer|BRAF':'V600E:95|Other:5',
+'Medullary thyroid cancer|RET':'M918T:75|C634R/Y/W:10|Other (A883F, C618/620, V804M):15',
+'Medullary thyroid cancer|HRAS':'Q61R:60|Q61K:20|G13R:20',
+'Prostate adenocarcinoma|SPOP':'F133V/L/C:35|W131G/C:20|F102C/V:20|Y87C/N:10|Other:15',
+'Bladder urothelial carcinoma|TERT promoter':'C228T:80|C250T:20',
+'Bladder urothelial carcinoma|FGFR3':'S249C:60|Y375C:20|R248C:8|G372C:5|Other:7',
+'Bladder urothelial carcinoma|PIK3CA':'E545K:45|E542K:25|H1047R:10|Other:20',
+'Bladder urothelial carcinoma|ERBB2':'S310F/Y:45|L755S:5|V842I:5|Other:45',
+'Testicular germ cell tumour|KIT':'D816V/H/Y:60|N822K:25|Other:15',
+'Testicular germ cell tumour|KRAS':'G12 (any):55|Q61 (any):20|G13 (any):15|Other:10',
+'High-grade serous ovarian cancer|TP53':'R273H/C:7|R248Q/W:7|R175H:6|Y220C:3|Other missense:42|Truncating:35',
+'Endometrial cancer|PIK3CA':'H1047R:15|R88Q:10|E545K:10|E542K:7|R93W:5|Other:53',
+'Endometrial cancer|KRAS':'G12D:35|G12V:25|G13D:20|Other:20',
+'Endometrial cancer|CTNNB1':'S37F/C:30|S33C/F/Y:25|D32N/Y/V:15|G34R/E:10|Other:20',
+'Endometrial cancer|POLE':'P286R:50|V411L:25|S297F:5|A456P:5|Other pathogenic:15',
+'Endometrial cancer|FBXW7':'R465C/H:30|R505C/G:25|R479Q:20|Other:25',
+'Cervical cancer|PIK3CA':'E545K:55|E542K:25|H1047R:5|Other:15',
+'Cervical cancer|FBXW7':'R465C/H:50|R505G:20|Other:30',
+'Cutaneous melanoma|BRAF':'V600E:72|V600K:17|V600R:3|Other V600:1|Non-V600 (class II/III):7',
+'Cutaneous melanoma|NRAS':'Q61R:45|Q61K:33|Q61L:10|Q61H:3|G12/G13:9',
+'Cutaneous melanoma|TERT promoter':'C228T:50|C250T:40|Tandem CC>TT:10',
+'Cutaneous melanoma|KIT':'L576P:35|K642E:15|Other exon 11/13/17:50',
+'Uveal melanoma|GNAQ':'Q209P:68|Q209L:25|R183Q:5|Other:2',
+'Uveal melanoma|GNA11':'Q209L:95|R183C:5',
+'Uveal melanoma|SF3B1':'R625C/H:80|Other:20',
+'Basal cell carcinoma|SMO':'W535L:70|L412F:15|Other:15',
+'Acute myeloid leukemia|FLT3':'ITD:75|TKD (D835/I836):25',
+'Acute myeloid leukemia|NPM1':'Type A (c.860_863dupTCTG):80|Type B:10|Type D:5|Other:5',
+'Acute myeloid leukemia|DNMT3A':'R882H:35|R882C:25|Other missense:25|Truncating:15',
+'Acute myeloid leukemia|IDH2':'R140Q:75|R172K:25',
+'Acute myeloid leukemia|IDH1':'R132H:45|R132C:40|R132G:6|R132S:5|R132L:4',
+'Acute myeloid leukemia|NRAS':'G12 (any):40|Q61 (any):35|G13 (any):25',
+'Acute myeloid leukemia|KIT':'D816 (any):50|Exon 8:30|N822 (any):10|Other:10',
+'Myelodysplastic syndromes|SF3B1':'K700E:55|K666N/T/R:15|H662Q/D:8|R625C/H:5|E622D:3|Other:14',
+'Myelodysplastic syndromes|SRSF2':'P95H:50|P95L:25|P95R:15|P95 in-frame deletion:10',
+'Myelodysplastic syndromes|U2AF1':'S34F:50|Q157P/R:35|S34Y:15',
+'Myelodysplastic syndromes|DNMT3A':'R882H/C:25|Other missense:45|Truncating:30',
+'Myelodysplastic syndromes|ASXL1':'G646Wfs*12:50|Other truncating:50',
+'Myeloproliferative neoplasms|CALR':'Type 1 (52-bp deletion):55|Type 2 (5-bp insertion):35|Other:10',
+'Myeloproliferative neoplasms|MPL':'W515L:70|W515K:25|Other:5',
+'Chronic lymphocytic leukemia|SF3B1':'K700E:50|G742D:10|K666N/T/R:10|H662Q/D:5|Other:25',
+'Chronic lymphocytic leukemia|NOTCH1':'P2514Rfs*4 (c.7541_7542delCT):80|Other PEST/3′UTR:20',
+'Chronic lymphocytic leukemia|MYD88':'L265P:80|Other (V217F, M232T, S243N):20',
+'Multiple myeloma|KRAS':'Q61H/L/R:45|G12A/D/V/R:35|G13D:10|A146T:5|Other:5',
+'Multiple myeloma|NRAS':'Q61K/R/H/L:65|G12 (any):15|G13 (any):15|Other:5',
+'Multiple myeloma|BRAF':'V600E:30|D594G/N:15|G469A:10|K601N/E:10|Other:35',
+'Diffuse large B-cell lymphoma|MYD88':'L265P:75|S243N:10|Other:15',
+'Diffuse large B-cell lymphoma|EZH2':'Y641F/N/S/H/C:85|A677G:10|A687V:5',
+'Diffuse large B-cell lymphoma|CD79B':'Y196 (ITAM):85|Other:15',
+'Follicular lymphoma|EZH2':'Y641F/N/S/H/C:80|A677G:10|A687V:5|Other:5',
+'B-cell acute lymphoblastic leukemia|NRAS':'G12 (any):40|G13 (any):30|Q61 (any):30',
+'B-cell acute lymphoblastic leukemia|KRAS':'G12 (any):45|G13 (any):35|Q61 (any):15|A146 (any):5',
+'T-cell acute lymphoblastic leukemia|NOTCH1':'Heterodimerization domain:60|PEST domain:25|Both domains:15',
+'Rhabdomyosarcoma|NRAS':'Q61 (any):75|G12/G13:25',
+'Thymoma|GTF2I':'L424H:100'
+};
+const VA=new Set(['Lung adenocarcinoma|KRAS','Colorectal cancer|KRAS','Pancreatic adenocarcinoma|KRAS','Breast cancer|PIK3CA','Cutaneous melanoma|BRAF','Uveal melanoma|GNAQ']);
+const parse=s=>s.split('|').map(x=>{const k=x.lastIndexOf(':');return{a:x.slice(0,k),s:+x.slice(k+1)}});
+const r1=x=>x>=10?Math.round(x):x>=1?Math.round(x*10)/10:Math.round(x*100)/100;
+const generic=a=>/^(Other|Truncating|Non-|Both)/.test(a);
+const C=D.map(([n,g,w,wd,s,note],i)=>({i,n,g,w,wd,note,genes:s.split('|').map(x=>{const k=x.lastIndexOf(':');const gene=x.slice(0,k),p=+x.slice(k+1),al=A[n+'|'+gene];return{gene,p,al:al?parse(al).map(o=>({...o,p:r1(p*o.s/100)})):null}}).sort((a,b)=>b.p-a.p)}));
+// allele index: "GENE allele" → rows across cancers
+const AL={};for(const c of C)for(const g of c.genes)if(g.al)for(const o of g.al){if(generic(o.a))continue;const k=g.gene+' '+o.a;(AL[k]||(AL[k]={gene:g.gene,rows:[]})).rows.push({c,s:o.s,p:o.p})}
+const alKeys=Object.keys(AL).sort((a,b)=>AL[a].gene.localeCompare(AL[b].gene)||Math.max(...AL[b].rows.map(r=>r.p))-Math.max(...AL[a].rows.map(r=>r.p)));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-let view='c',sel=0,gsel='TP53';
+let view='c',sel=0,gsel='TP53',asel='KRAS G12C',showAl=true;
 const label=c=>esc(c.n)+(c.w?` <span class="wt">(${esc(c.w)})</span>`:'');
 const allGenes=[...new Set(C.flatMap(c=>c.genes.map(g=>g.gene)))].sort();
-const bars=rows=>rows.map(r=>`<div class="row"><b>${r.l}</b><div class="tr"><div class="fill" style="width:${Math.min(100,r.p)}%"></div></div><span class="pct">${r.p}%</span></div>`).join('');
+const row=(l,p,top)=>`<div class="row${top?' top':''}"><b>${l}</b><div class="tr"><div class="fill" style="width:${Math.min(100,p)}%"></div></div><span class="pct">${p}%</span></div>`;
+const alRows=(c,g)=>!showAl||!g.al?'':g.al.map((o,j)=>`<div class="row al${j===g.al.length-1?' last':''}"><b>${esc(o.a)}<span>${o.s}% of ${esc(g.gene)}-mutant${j===0&&VA.has(c.n+'|'+g.gene)?' · ✓ mix checked':''}</span></b><div class="tr"><div class="fill" style="width:${Math.min(100,o.p)}%"></div></div><span class="pct">${o.p}%</span></div>`).join('');
+const nAl=c=>c.genes.filter(g=>g.al).length;
+const key=()=>showAl?`<div class="key"><span><i></i>Gene: % of tumours</span><span><i class="s"></i>Allele: % of all tumours (sub-bars add up to the gene bar)</span></div>`:'';
 function list(){
   const q=$('q').value.trim().toLowerCase();let h='',last='',opts='';
   if(view==='c'){
-    const f=C.filter(c=>!q||c.n.toLowerCase().includes(q)||c.g.toLowerCase().includes(q)||c.genes.some(g=>g.gene.toLowerCase().includes(q)));
+    const f=C.filter(c=>!q||c.n.toLowerCase().includes(q)||c.g.toLowerCase().includes(q)||c.genes.some(g=>g.gene.toLowerCase().includes(q)||(g.al&&g.al.some(o=>o.a.toLowerCase().includes(q)))));
     for(const c of f){if(c.g!==last){h+=`<div class="cat">${esc(c.g)}</div>`;last=c.g}
       h+=`<button class="item" data-i="${c.i}" aria-current="${c.i===sel}">${esc(c.n)}${c.w?`<small>(${esc(c.w)})</small>`:''}</button>`;
       opts+=`<option value="${c.i}"${c.i===sel?' selected':''}>${esc(c.n)}${c.w?' ('+esc(c.w)+')':''}</option>`}
     if(f.length&&!f.some(c=>c.i===sel)){sel=f[0].i;return list()}
-  }else{
+  }else if(view==='g'){
     const f=allGenes.filter(g=>!q||g.toLowerCase().includes(q));
     for(const g of f){const n=C.filter(c=>c.genes.some(x=>x.gene===g)).length;
       h+=`<button class="item" data-g="${esc(g)}" aria-current="${g===gsel}">${esc(g)}<small>${n} cancer type${n>1?'s':''}</small></button>`;
       opts+=`<option value="${esc(g)}"${g===gsel?' selected':''}>${esc(g)}</option>`}
     if(f.length&&!f.includes(gsel)){gsel=f[0];return list()}
+  }else{
+    const f=alKeys.filter(k=>!q||k.toLowerCase().includes(q));
+    for(const k of f){const a=AL[k];if(a.gene!==last){h+=`<div class="cat">${esc(a.gene)}</div>`;last=a.gene}
+      const top=Math.max(...a.rows.map(r=>r.p));
+      h+=`<button class="item" data-a="${esc(k)}" aria-current="${k===asel}">${esc(k.slice(a.gene.length+1))}<small>${a.rows.length} cancer type${a.rows.length>1?'s':''} · up to ${top}%</small></button>`;
+      opts+=`<option value="${esc(k)}"${k===asel?' selected':''}>${esc(k)}</option>`}
+    if(f.length&&!f.includes(asel)){asel=f[0];return list()}
   }
   $('list').innerHTML=h||'<p class="empty">No matches.</p>';$('mob').innerHTML=opts||'<option>No matches</option>';show();
 }
 function show(){
-  if(view==='c'){const c=C[sel];
-    $('sheet').innerHTML=`<h2>${label(c)}</h2><p class="meta">${esc(c.g)} · ${c.genes.length} alterations · % of tumours</p>${bars(c.genes.map(g=>({l:esc(g.gene)+(V.has(c.n+'|'+g.gene)?'<span class="ok">✓ checked on cBioPortal</span>':''),p:g.p})))}`+
+  if(view==='c'){const c=C[sel],n=nAl(c);
+    $('sheet').innerHTML=`<h2>${label(c)}</h2><p class="meta">${esc(c.g)} · ${c.genes.length} alterations · % of tumours${n?` · allele breakdown for ${n} gene${n>1?'s':''}`:''}</p>${n?key():''}`+
+    c.genes.map((g,j)=>row(esc(g.gene)+(V.has(c.n+'|'+g.gene)?'<span class="ok">✓ checked on cBioPortal</span>':'')+(g.al&&!showAl?`<span>${g.al.length} alleles</span>`:''),g.p,j===0)+alRows(c,g)).join('')+
     (c.w?`<div class="wtbox"><strong>Wild-type: ${esc(c.w)}</strong>${c.wd?'<br>'+esc(c.wd):''}</div>`:'')+(c.note?`<p class="note">${esc(c.note)}</p>`:'');
-  }else{const rows=C.flatMap(c=>c.genes.filter(g=>g.gene===gsel).map(g=>({l:esc(c.n)+(c.w?`<span>(${esc(c.w)})</span>`:''),p:g.p}))).sort((a,b)=>b.p-a.p);
-    $('sheet').innerHTML=`<h2>${esc(gsel)}</h2><p class="meta">Altered in ${rows.length} cancer type${rows.length>1?'s':''} · % of tumours</p>${bars(rows)}`;}
+  }else if(view==='g'){const rows=C.flatMap(c=>c.genes.filter(g=>g.gene===gsel).map(g=>({c,g}))).sort((a,b)=>b.g.p-a.g.p);
+    const n=rows.filter(r=>r.g.al).length;
+    $('sheet').innerHTML=`<h2>${esc(gsel)}</h2><p class="meta">Altered in ${rows.length} cancer type${rows.length>1?'s':''} · % of tumours${n?` · alleles shown for ${n}`:''}</p>${n?key():''}`+
+    rows.map(({c,g},j)=>row(esc(c.n)+(c.w?`<span>(${esc(c.w)})</span>`:''),g.p,j===0)+alRows(c,g)).join('');
+  }else{const a=AL[asel],rows=[...a.rows].sort((x,y)=>y.p-x.p),nm=asel.slice(a.gene.length+1);
+    $('sheet').innerHTML=`<h2>${esc(a.gene)} <span class="wt">${esc(nm)}</span></h2><p class="meta">Found in ${rows.length} cancer type${rows.length>1?'s':''} in this atlas · % of all tumours of each cancer</p>`+
+    rows.map((r,j)=>row(esc(r.c.n)+`<span>${r.s}% of ${esc(a.gene)}-mutant cases${VA.has(r.c.n+'|'+a.gene)?' · ✓ mix checked':''}</span>`,r.p,j===0)).join('')+
+    `<p class="note">Only cancers where this atlas lists an allele breakdown for ${esc(a.gene)} appear here; the allele can occur at low rates elsewhere.</p>`;}
 }
-$('list').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;if(b.dataset.i)sel=+b.dataset.i;else gsel=b.dataset.g;list();if(innerWidth>760)$('sheet').scrollIntoView({block:'nearest'})});
-$('mob').addEventListener('change',e=>{if(view==='c')sel=+e.target.value;else gsel=e.target.value;list()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.item');if(!b)return;if(b.dataset.i)sel=+b.dataset.i;else if(b.dataset.g)gsel=b.dataset.g;else asel=b.dataset.a;list();if(innerWidth>760)$('sheet').scrollIntoView({block:'nearest'})});
+$('mob').addEventListener('change',e=>{if(view==='c')sel=+e.target.value;else if(view==='g')gsel=e.target.value;else asel=e.target.value;list()});
 $('q').addEventListener('input',list);
-const setV=v=>{view=v;$('vC').setAttribute('aria-pressed',v==='c');$('vG').setAttribute('aria-pressed',v==='g');$('q').value='';list()};
-$('vC').onclick=()=>setV('c');$('vG').onclick=()=>setV('g');
+const setV=v=>{view=v;$('vC').setAttribute('aria-pressed',v==='c');$('vG').setAttribute('aria-pressed',v==='g');$('vA').setAttribute('aria-pressed',v==='a');$('tA').hidden=v==='a';$('q').value='';list()};
+$('vC').onclick=()=>setV('c');$('vG').onclick=()=>setV('g');$('vA').onclick=()=>setV('a');
+$('tA').onclick=()=>{showAl=!showAl;$('tA').setAttribute('aria-pressed',showAl);$('tA').textContent=showAl?'Alleles shown':'Alleles hidden';show()};
 list();
 }
 </script></body></html>

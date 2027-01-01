@@ -18,3 +18,20 @@ PRAD TP53 12%; THCA NRAS 8%; SARC TP53 33%; ACC TP53 20%, CTNNB1 15%; PCPG HRAS 
 Re-checked: LUAD KRAS 30%, UVM GNAQ 50%.
 
 "~" = estimated from a truncated API page (about +/-2 points).
+
+---
+
+# Second update, 1 Jan 2027 — allele breakdown
+
+The page now includes the allele breakdown under each gene and a "By allele" view.
+It carries all the gene-level changes listed above.
+
+Source: cBioPortal, TCGA PanCancer Atlas 2018, uvm_tcga_pan_can_atlas_2018 (samples with the allele / samples with the gene mutated).
+
+## Allele mixes changed (moved by 5 percentage points or more)
+- Uveal melanoma, GNAQ (40 mutant samples), share of mutant cases:
+  Q209P 50% -> 68% (27/40); Q209L 45% -> 25% (10/40); R183Q 5% (2/40, no change); Other 2% (1/40, G48)
+
+## Status of the allele mixes
+6 of 99 mixes are checked: KRAS in lung adenocarcinoma, colorectal and pancreatic; PIK3CA in breast; BRAF in melanoma; GNAQ in uveal melanoma.
+The other 93 are compiled from COSMIC and published series and are not yet checked.
